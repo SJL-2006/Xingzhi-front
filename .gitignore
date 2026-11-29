@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-ssr
+coverage
+.env
+.env.local
+.env.*.local
+*.local
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+.trae-html-share-packages/
+npm-debug.log*

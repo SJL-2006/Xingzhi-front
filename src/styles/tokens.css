@@ -1,0 +1,35 @@
+/* 设计 token：全站唯一色值来源（守则 8.1）。组件不得散写色值。 */
+:root {
+  --risk-high: #d93026; /* 高风险 */
+  --risk-medium: #e8a33d; /* 中风险 */
+  --risk-low: #2f9e62; /* 低风险 */
+  --risk-none: #8c8c8c; /* 未评估 */
+  --risk-high-soft: #fdecea;
+  --risk-medium-soft: #fdf3e3;
+  --risk-low-soft: #eaf6ef;
+  --risk-none-soft: #f2f3f5;
+  --focus-soft: #e8f0fe;
+  --surface: #ffffff;
+  --surface-muted: #f4f8f5;
+  --text-primary: #1f2329;
+  --text-secondary: #64706b;
+  --border: #e3ece8;
+  --focus: #2a7f66;
+
+  /* 登录后的应用壳：与登录页一致的浅薄荷体系 */
+  --app-bg: #f3f7f5;
+  --sidebar-bg: #f8fcfa;
+
+  /* 登录页参考图配色：浅薄荷底 + 青绿主色 */
+  --accent-50: #f1faf6;
+  --accent-100: #dcf1e8;
+  --accent-200: #cfe3db;
+  --accent-500: #46b995;
+  --accent-600: #2a7f66;
+  --accent-700: #1f6b57;
+  --accent-800: #185444;
+  --login-bg: #f3f7f5;
+
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgb(19 64 52 / 4%), 0 10px 28px rgb(19 64 52 / 5%);
+}
