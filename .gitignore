@@ -13,3 +13,11 @@ coverage
 .trae-html-share-packages/
 /Xingzhi-front/
 npm-debug.log*
+
+# 设计 mockup 临时产物
+*.png
+*.jpg
+*.jpeg
+login-mockup.html
+mockups/
+xingzhi-deck/

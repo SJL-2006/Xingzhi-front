@@ -1,7 +1,7 @@
 export const ECG_COPY = {
-  title: '心电监测',
+  title: '心电记录',
   description:
-    '上传单导联心电波形后进行节律筛查。结果是筛查提示，不构成诊断，疑似情况需由医生判读。',
+    '上传单导联心电波形，查看节律筛查提示，并保留最近一次记录。结果仅用于健康辅助筛查，不能替代医生诊断。',
   uploadTitle: '上传心电波形',
   fileLabel: '选择波形文件',
   fileHint: '支持 .csv / .txt / .json，内容为采样值（逗号、空白或换行分隔），或 {samples:[...]} 结构。',
@@ -29,5 +29,5 @@ export const ECG_COPY = {
   rejectedHint: '本次波形质量不足，结果不可靠，请按提示检查后重测。',
   baselineEmptyHint: '尚无个人参考基线，建议先上传一次高质量心电建立基线。',
   doctorAdvice: '建议尽快由医生判读',
-  goRecheck: '去复核任务',
+  goHome: '返回健康总览',
 } as const;

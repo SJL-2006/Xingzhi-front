@@ -132,10 +132,11 @@ export default function AlertsPage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 lg:items-stretch">
         <div className="lg:col-span-2">
           <Card
             title={ALERTS_COPY.listTitle}
+            className="h-full"
             actions={
               alertsQuery.data ? (
                 <Badge tone={alertsQuery.data.unread > 0 ? 'high' : 'neutral'}>

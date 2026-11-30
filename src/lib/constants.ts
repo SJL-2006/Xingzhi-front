@@ -141,6 +141,10 @@ export const GLUCOSE_RISK_TEXT: Record<GlucoseRisk, string> = {
   LOW: '低',
 };
 
+/** 患者端展示用参考目标范围（mmol/L），不是模型阈值。 */
+export const GLUCOSE_TARGET_LOW = 3.9;
+export const GLUCOSE_TARGET_HIGH = 10.0;
+
 /** 血糖风险 → 等级色（复用风险色 token）。 */
 export const GLUCOSE_RISK_COLOR: Record<GlucoseRisk, string> = {
   HIGH: 'var(--risk-high)',

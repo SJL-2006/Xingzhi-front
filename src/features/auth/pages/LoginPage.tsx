@@ -1,13 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { CircleAlert, Clock, Droplet, Eye, EyeOff, HeartPulse } from 'lucide-react';
+import { CircleAlert, Clock, Eye, EyeOff, HeartPulse } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { authApi } from '@/api/auth';
 import { ApiError, errorMessage, resetUnauthorizedGuard } from '@/api/client';
-import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { FullPageLoading } from '@/components/ui/FullPageLoading';
 import { useCountdown } from '@/hooks/useCountdown';
@@ -24,10 +23,6 @@ const baseSchema = z.object({
 
 type FormValues = z.infer<typeof baseSchema>;
 
-/**
- * 登录/注册共用一份 schema，通过 ref 读取当前模式。
- * useForm 只在首次读取 resolver，因此不能在切换模式时替换 schema。
- */
 function buildResolver(isRegister: () => boolean): Resolver<FormValues> {
   return zodResolver(
     baseSchema.superRefine((values, context) => {
@@ -104,7 +99,6 @@ export default function LoginPage() {
         cooldown.start(error.retryAfter ?? 60);
       }
       setError('root', { message: errorMessage(error) });
-      // 接口文档 4.1：登录失败时清空密码，保留账号方便重试
       reset({ ...getValues(), password: '', password_confirm: '' });
     },
   });
@@ -120,113 +114,60 @@ export default function LoginPage() {
   const isBlocked = mutation.isPending || cooldown.isCounting;
 
   return (
-    <div className="login-page-bg relative min-h-screen overflow-hidden">
-      <div className="relative mx-auto flex min-h-screen w-full max-w-[1440px] flex-col px-6 py-8 lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,1fr)_408px] lg:grid-rows-[1fr_auto] lg:gap-x-12 lg:px-[72px] lg:pb-6 lg:pt-[54px]">
-        {/* 品牌侧：铺满页面，两种病纵向排列 */}
-        <div className="relative z-10 lg:flex lg:h-full lg:flex-col">
-          <div className="flex items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-[15px] bg-accent-600 text-white shadow-md">
-              <HeartPulse className="h-6 w-6" aria-hidden />
-            </span>
-            <span className="text-xl font-bold text-text-primary">{AUTH_COPY.appName}</span>
-          </div>
+    <div className="login-page-bg relative flex min-h-screen flex-col overflow-hidden">
+      {/* 左上 Logo + 应用名 */}
+      <header className="relative z-20 flex items-center gap-3 px-8 pt-8 lg:px-14 lg:pt-10 animate-[fadeUp_0.6s_ease-out] 2xl:px-20">
+        <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-accent-600 text-white shadow-md shadow-accent-600/20 transition-transform hover:scale-105 2xl:h-14 2xl:w-14 min-[1920px]:h-16 min-[1920px]:w-16">
+          <HeartPulse className="h-6 w-6 2xl:h-7 2xl:w-7 min-[1920px]:h-8 min-[1920px]:w-8" aria-hidden />
+        </span>
+        <span className="text-[17px] font-semibold tracking-wide text-text-primary/90 lg:text-[18px] 2xl:text-[20px] min-[1920px]:text-[22px]">
+          {AUTH_COPY.appName}
+        </span>
+      </header>
 
-          <div className="mt-10 lg:mt-[88px]">
-            <h1 className="text-[32px] font-bold leading-[1.28] tracking-wide text-text-primary sm:text-[40px] lg:text-[42px] xl:text-[52px]">
-              {AUTH_COPY.headlineLine1}
-              <br />
+      {/* 柔和装饰圆 */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-[-200px] top-[-140px] h-[480px] w-[480px] rounded-full opacity-50 blur-3xl lg:left-[-120px] lg:top-[-80px] 2xl:left-[-100px] 2xl:top-[-60px]"
+        style={{ background: 'radial-gradient(circle, rgb(112 200 168 / 55%) 0%, transparent 70%)' }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-[-120px] right-[-160px] h-[420px] w-[420px] rounded-full opacity-40 blur-3xl lg:bottom-[-80px] lg:right-[-100px]"
+        style={{ background: 'radial-gradient(circle, rgb(255 226 184 / 60%) 0%, transparent 70%)' }}
+      />
+
+      {/* 主内容区：垂直居中 */}
+      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-6">
+        {/* 品牌标题 */}
+        <div className="text-center animate-[fadeUp_0.7s_ease-out_0.1s_both]">
+          <h1 className="text-[38px] font-bold leading-[1.2] tracking-[-0.01em] text-text-primary sm:text-[48px] lg:text-[56px] xl:text-[68px] 2xl:text-[80px] min-[1920px]:text-[92px]">
+            {AUTH_COPY.headlineLine1}
+            <br />
+            <span className="bg-gradient-to-r from-accent-700 via-accent-600 to-accent-500 bg-clip-text text-transparent">
               {AUTH_COPY.headlineLine2}
-            </h1>
-            <p className="mt-4 text-lg text-text-secondary lg:mt-[18px] lg:text-[19px]">
-              {AUTH_COPY.platformSubtitle}
-            </p>
-          </div>
-
-          {/* 移动端紧凑标签 */}
-          <div className="mt-5 flex flex-wrap gap-2 lg:hidden">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text-primary">
-              <Droplet className="h-4 w-4" style={{ color: 'var(--risk-medium)' }} aria-hidden />
-              {AUTH_COPY.mobileChipDiabetes}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text-primary">
-              <HeartPulse className="h-4 w-4 text-accent-700" aria-hidden />
-              {AUTH_COPY.mobileChipAf}
-            </span>
-          </div>
-
-          {/* 桌面端：两种病纵向排列的大卡 */}
-          <div className="mt-8 hidden max-w-[580px] flex-col gap-[18px] lg:mt-[46px] lg:flex">
-            <div className="flex min-h-[132px] items-start gap-4 rounded-2xl border border-white bg-white/90 p-6 shadow-lg">
-              <span
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[17px]"
-                style={{
-                  backgroundColor: 'var(--risk-medium-soft)',
-                  color: 'var(--risk-medium)',
-                }}
-              >
-                <Droplet className="h-7 w-7" aria-hidden />
-              </span>
-              <div>
-                <p className="text-xl font-bold leading-snug text-text-primary">
-                  {AUTH_COPY.featureDiabetesTitle}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                  {AUTH_COPY.featureDiabetesDesc}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex min-h-[132px] items-start gap-4 rounded-2xl border border-white bg-white/90 p-6 shadow-lg">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[17px] bg-accent-100 text-accent-700">
-                <HeartPulse className="h-7 w-7" aria-hidden />
-              </span>
-              <div>
-                <p className="text-xl font-bold leading-snug text-text-primary">
-                  {AUTH_COPY.featureAfTitle}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                  {AUTH_COPY.featureAfDesc}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-auto hidden pt-10 lg:block">
-            <svg
-              viewBox="0 0 880 64"
-              className="h-[62px] w-full max-w-[880px]"
-              preserveAspectRatio="none"
-              aria-hidden
-            >
-              <path
-                d="M0 34 H380 l14 -16 l10 34 l12 -50 l10 56 l10 -24 H880"
-                fill="none"
-                stroke="var(--accent-500)"
-                strokeOpacity="0.6"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-          </div>
+          </h1>
+          <p className="mt-5 text-[15px] text-text-secondary lg:mt-6 lg:text-[17px] 2xl:text-[19px] min-[1920px]:text-[22px]">
+            {AUTH_COPY.platformSubtitle}
+          </p>
         </div>
 
-        {/* 右侧小尺寸登录卡：悬浮在全屏背景上 */}
-        <div className="relative z-20 mx-auto mt-8 w-full max-w-[430px] lg:mt-0 lg:flex lg:w-[408px] lg:items-center">
-          <div className="login-form-card w-full px-7 py-8 lg:px-[34px] lg:py-[38px]">
-            <p className="text-sm font-bold tracking-wide text-accent-700">
+        {/* 毛玻璃登录卡 */}
+        <div className="mt-10 w-full max-w-[440px] animate-[fadeUp_0.8s_ease-out_0.25s_both] lg:mt-14 2xl:mt-16 min-[1920px]:mt-20">
+          <div className="login-glass-card w-full px-8 py-9 transition-all duration-400 hover:-translate-y-0.5 2xl:w-[520px] 2xl:px-12 2xl:py-12 lg:mx-auto min-[1920px]:w-[580px] min-[1920px]:px-16 min-[1920px]:py-[60px]">
+            <p className="text-[13px] font-semibold tracking-[0.14em] text-accent-700 2xl:text-[14px] min-[1920px]:text-[16px]">
               {isRegister ? AUTH_COPY.eyebrowRegister : AUTH_COPY.eyebrowLogin}
             </p>
-            <h2 className="mt-1.5 text-3xl font-bold leading-tight text-text-primary">
+            <h2 className="mt-2 text-[30px] font-bold leading-tight text-text-primary 2xl:text-[36px] min-[1920px]:text-[44px]">
               {isRegister ? AUTH_COPY.welcomeRegister : AUTH_COPY.welcomeLogin}
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-text-secondary">
+            <p className="mt-2 text-[13px] leading-relaxed text-text-secondary 2xl:text-[14px] min-[1920px]:text-[16px]">
               {isRegister ? AUTH_COPY.registerHint : AUTH_COPY.loginHint}
             </p>
 
             <form
-              className="mt-6 space-y-4"
+              className="mt-6 space-y-4.5 2xl:mt-8 2xl:space-y-5 min-[1920px]:mt-9 min-[1920px]:space-y-6"
               onSubmit={handleSubmit((values) => mutation.mutate(values))}
               noValidate
             >
@@ -267,12 +208,12 @@ export default function LoginPage() {
                     onClick={() => setShowPassword((value) => !value)}
                     aria-label={showPassword ? AUTH_COPY.passwordHide : AUTH_COPY.passwordShow}
                     aria-pressed={showPassword}
-                    className="tap-target mr-1.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-[11px] text-text-secondary transition hover:bg-accent-50 hover:text-accent-700"
+                    className="tap-target mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-text-secondary transition-all duration-200 hover:bg-accent-50 hover:text-accent-700"
                   >
                     {showPassword ? (
-                      <EyeOff className="h-5 w-5" aria-hidden />
+                      <EyeOff className="h-4.5 w-4.5" aria-hidden />
                     ) : (
-                      <Eye className="h-5 w-5" aria-hidden />
+                      <Eye className="h-4.5 w-4.5" aria-hidden />
                     )}
                   </button>
                 </div>
@@ -325,34 +266,66 @@ export default function LoginPage() {
                 </div>
               )}
 
-              <Button
+              <button
                 type="submit"
-                variant="accent"
-                fullWidth
-                size="lg"
-                className="mt-2 h-[58px] text-lg"
-                isLoading={mutation.isPending}
                 disabled={isBlocked}
+                className="login-submit-btn mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-accent-600 to-accent-700 px-5 py-3.5 text-[15px] font-semibold text-white shadow-[0_6px_20px_-6px_rgb(31_107_87_/_50%)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-10px_rgb(31_107_87_/_60%)] active:translate-y-0 active:shadow-[0_4px_14px_-4px_rgb(31_107_87_/_45%)] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 2xl:py-4 2xl:text-[16px] min-[1920px]:py-[22px] min-[1920px]:text-[17px]"
               >
-                {isRegister ? AUTH_COPY.registerSubmit : AUTH_COPY.loginSubmit}
-                {cooldown.isCounting ? `（${cooldown.remaining}s）` : ''}
-              </Button>
+                {mutation.isPending ? (
+                  <>
+                    <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeOpacity="0.3" strokeWidth="3" />
+                      <path d="M4 12a8 8 0 018-8" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                    </svg>
+                    请稍候…
+                  </>
+                ) : isRegister ? (
+                  <>
+                    {AUTH_COPY.registerSubmit}
+                    {cooldown.isCounting ? `（${cooldown.remaining}s）` : ''}
+                  </>
+                ) : (
+                  <>
+                    {AUTH_COPY.loginSubmit}
+                    {cooldown.isCounting ? `（${cooldown.remaining}s）` : ''}
+                  </>
+                )}
+              </button>
             </form>
 
             <button
               type="button"
-              className="tap-target mt-4 w-full text-center text-sm text-accent-700 hover:underline"
+              className="tap-target mt-4 w-full text-center text-[13px] text-text-secondary transition-colors hover:text-accent-700 hover:underline underline-offset-4"
               onClick={() => setMode(isRegister ? 'login' : 'register')}
             >
               {isRegister ? AUTH_COPY.switchToLogin : AUTH_COPY.switchToRegister}
             </button>
           </div>
         </div>
+      </main>
 
-        <footer className="mt-auto px-4 pt-8 text-center text-sm text-text-secondary lg:col-span-2 lg:row-start-2 lg:mt-0 lg:pt-6">
+      {/* 底部心电波形 */}
+      <footer className="relative z-10 flex flex-col items-center pb-8 text-center lg:pb-12">
+        <svg
+          viewBox="0 0 1400 64"
+          className="h-[56px] w-full max-w-[700px] opacity-35 lg:h-[64px] 2xl:h-[72px] min-[1920px]:h-[84px] animate-[fadeUp_0.9s_ease-out_0.5s_both]"
+          preserveAspectRatio="none"
+          aria-hidden
+        >
+          <path
+            d="M0 34 H600 l20 -22 l14 44 l16 -58 l14 64 l14 -28 H1400"
+            fill="none"
+            stroke="var(--accent-600)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        <p className="mt-5 text-[12px] text-text-secondary/60 2xl:text-[13px]">
           {AUTH_COPY.footerNote}
-        </footer>
-      </div>
+        </p>
+      </footer>
     </div>
   );
 }

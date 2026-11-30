@@ -86,11 +86,11 @@ export default function RiskPage() {
   return (
     <div>
       <PageHeader
-        title="风险中心"
-        description="未来 30 分钟房颤事件风险概率（p30）与分级依据。概率来自未校准模型，仅用于筛查排序，不构成诊断。"
+        title="风险提示"
+        description="根据血糖和心电记录生成的综合风险提示与近期变化。结果仅用于健康辅助筛查，不能替代医生诊断。"
         actions={
           <Button onClick={() => assess.mutate()} isLoading={assess.isPending}>
-            立即评估
+            更新评估
           </Button>
         }
       />
@@ -117,8 +117,8 @@ export default function RiskPage() {
         {assessResult && <RiskAssessSummary result={assessResult} />}
 
         <Card
-          title="p30 趋势（24 小时）"
-          description="概率为模型未校准输出，仅用于筛查排序；阈值线来自当前生效配置。"
+          title="风险趋势（24 小时）"
+          description="概率为模型输出，仅用于筛查排序；阈值线来自当前生效配置。"
         >
           {historyQuery.isLoading ? (
             <Skeleton className="h-72 w-full" />
@@ -137,7 +137,7 @@ export default function RiskPage() {
           ) : null}
         </Card>
 
-        <Card title="当前风险归因">
+        <Card title="风险影响因素">
           {currentQuery.isLoading ? (
             <SkeletonLines lines={4} />
           ) : current ? (
@@ -148,28 +148,29 @@ export default function RiskPage() {
           ) : null}
         </Card>
 
-        {configQuery.isLoading ? (
-          <Card title="风险分级配置">
-            <SkeletonLines lines={5} />
-          </Card>
-        ) : configQuery.error ? (
-          <Card title="风险分级配置">
-            <ErrorState
-              message={errorMessage(configQuery.error)}
-              onRetry={() => configQuery.refetch()}
-              isRetrying={configQuery.isFetching}
-            />
-          </Card>
-        ) : configQuery.data ? (
-          <RiskConfigPanel config={configQuery.data.config} canEdit={canEditConfig} />
-        ) : null}
+        {canEditConfig &&
+          (configQuery.isLoading ? (
+            <Card title="风险分级配置">
+              <SkeletonLines lines={5} />
+            </Card>
+          ) : configQuery.error ? (
+            <Card title="风险分级配置">
+              <ErrorState
+                message={errorMessage(configQuery.error)}
+                onRetry={() => configQuery.refetch()}
+                isRetrying={configQuery.isFetching}
+              />
+            </Card>
+          ) : configQuery.data ? (
+            <RiskConfigPanel config={configQuery.data.config} canEdit />
+          ) : null)}
 
         {profileQuery.isLoading ? (
-          <Card title="临床画像">
+          <Card title="我的健康档案">
             <SkeletonLines lines={5} />
           </Card>
         ) : profileQuery.error ? (
-          <Card title="临床画像">
+          <Card title="我的健康档案">
             <ErrorState
               message={errorMessage(profileQuery.error)}
               onRetry={() => profileQuery.refetch()}

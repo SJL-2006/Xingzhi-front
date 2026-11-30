@@ -32,4 +32,21 @@
 
   --radius-card: 14px;
   --shadow-card: 0 1px 2px rgb(19 64 52 / 4%), 0 10px 28px rgb(19 64 52 / 5%);
+
+  /* 患者版健康总览（方案 C：柔光层叠） */
+  --patient-bg: #e8f4ee;
+  --patient-sidebar: linear-gradient(180deg, #f9fdfb 0%, #eaf6f0 100%);
+  --patient-panel: rgb(255 255 255 / 36%);
+  --patient-panel-border: rgb(255 255 255 / 72%);
+  --patient-card-border: rgb(255 255 255 / 90%);
+  --patient-shadow:
+    0 24px 46px -28px rgb(20 70 55 / 36%),
+    inset 0 1px 0 #fff;
+  --patient-shadow-hover:
+    0 30px 56px -24px rgb(20 70 55 / 42%),
+    inset 0 1px 0 #fff;
+  --patient-kpi-mint: linear-gradient(145deg, #e7f8f1, #ffffff 62%);
+  --patient-kpi-sky: linear-gradient(145deg, #eef8f4, #ffffff 62%);
+  --patient-kpi-amber: linear-gradient(145deg, #fff7e9, #ffffff 62%);
+  --patient-kpi-rose: linear-gradient(145deg, #fdf0ed, #ffffff 62%);
 }

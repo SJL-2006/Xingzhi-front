@@ -121,16 +121,16 @@ export default function EcgPage() {
         description={ECG_COPY.description}
         actions={
           <Link
-            to="/recheck"
+            to="/"
             className="tap-target inline-flex items-center rounded-lg border border-border bg-surface px-4 py-2 text-base"
           >
-            {ECG_COPY.goRecheck}
+            {ECG_COPY.goHome}
           </Link>
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card title={ECG_COPY.uploadTitle}>
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
+        <Card title={ECG_COPY.uploadTitle} className="h-full">
           <EcgUploader
             onUpload={(payload) => uploadMutation.mutate(payload)}
             isPending={uploadMutation.isPending}
@@ -138,7 +138,7 @@ export default function EcgPage() {
           />
         </Card>
 
-        <div>
+        <div className="h-full">
           {uploadResult ? (
             <EcgResultCard
               result={uploadResult}
@@ -152,7 +152,7 @@ export default function EcgPage() {
               }}
             />
           ) : (
-            <Card title={ECG_COPY.resultTitle}>
+            <Card title={ECG_COPY.resultTitle} className="h-full">
               <EmptyState
                 icon={Activity}
                 title="等待上传"

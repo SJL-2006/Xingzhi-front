@@ -1,7 +1,7 @@
 export const GLUCOSE_COPY = {
-  title: '血糖管理',
+  title: '血糖记录',
   description:
-    '录入血糖后会给出未来 30 分钟最低血糖与低血糖概率。血糖数据只用于本人筛查，不会自动分享。',
+    '记录血糖后会给出未来 30 分钟的低血糖风险提示。结果仅用于健康辅助筛查，不能替代医生诊断，血糖数据不会自动分享。',
   inputTitle: '录入血糖',
   inputLabel: '血糖值（mmol/L）',
   inputHint: '取值范围 2.2–33.3 mmol/L，可输入一位小数',
@@ -14,7 +14,7 @@ export const GLUCOSE_COPY = {
   historyTitle: '血糖记录',
   historyEmptyTitle: '还没有血糖记录',
   historyEmptyDescription: '录入第一条血糖后，这里会显示您的血糖序列与趋势。',
-  explainTitle: '归因解释',
+  explainTitle: '影响因素说明',
   explainEmptyDescription: '至少 6 条血糖数据后，才能给出本次预测的归因解释。',
   resetButton: '清空输入序列',
   resetTitle: '确认清空输入序列？',

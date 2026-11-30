@@ -72,9 +72,9 @@ export function EcgResultCard({
             style={{ backgroundColor: 'var(--risk-high-soft)', color: 'var(--risk-high)' }}
           >
             <p className="font-semibold">{ECG_COPY.doctorAdvice}</p>
-            <p className="mt-1">建议尽快就医评估，并按复核任务上传复查心电。</p>
-            <Link to="/recheck" className="mt-2 inline-flex text-sm underline">
-              {ECG_COPY.goRecheck}
+            <p className="mt-1">建议尽快就医评估，并保留本次记录供医生参考。</p>
+            <Link to="/" className="mt-2 inline-flex text-sm underline">
+              {ECG_COPY.goHome}
             </Link>
           </div>
         )}
