@@ -33,43 +33,64 @@ function AlertRow({
   const CategoryIcon = alert.category === 'glucose' ? Droplet : HeartPulse;
   return (
     <li
-      className="rounded-lg border px-3 py-3"
+      className="rounded-lg border px-3 py-3.5 sm:px-4"
       style={{
         borderColor: alert.is_read ? 'var(--border)' : 'var(--risk-high)',
         backgroundColor: alert.is_read ? 'transparent' : 'var(--risk-high-soft)',
       }}
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-start gap-2">
         {!alert.is_read && (
           <span
-            className="inline-block h-2 w-2 rounded-full"
+            className="mt-2 inline-block h-2 w-2 shrink-0 rounded-full"
             style={{ backgroundColor: 'var(--risk-high)' }}
             aria-label={ALERTS_COPY.unreadPrefix}
           />
         )}
-        <span className={alert.is_read ? 'text-base' : 'text-base font-semibold'}>{alert.title}</span>
-        <Badge
-          tone={alert.level === 'HIGH' ? 'high' : alert.level === 'MEDIUM' ? 'medium' : 'low'}
-        >
-          {ALERT_LEVEL_TEXT[alert.level]}
-        </Badge>
-        <Badge tone="neutral">
-          <CategoryIcon className="h-4 w-4" aria-hidden />
-          {ALERT_CATEGORY_TEXT[alert.category]}
-        </Badge>
-        {alert.email_sent && <Badge tone="info">邮件已发送</Badge>}
-      </div>
-      <p className="mt-1 text-sm text-text-secondary">{alert.message}</p>
-      {alert.email_note && <p className="mt-1 text-xs text-text-secondary">{alert.email_note}</p>}
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <span className="text-xs text-text-secondary" title={formatDateTime(alert.created_at)}>
-          {fromNow(alert.created_at)}
-        </span>
-        {!alert.is_read && (
-          <Button variant="secondary" size="sm" onClick={onMarkRead} isLoading={isMarking}>
-            {ALERTS_COPY.markRead}
-          </Button>
-        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className={alert.is_read ? 'text-base' : 'text-base font-semibold'}>
+              {alert.title}
+            </span>
+            <Badge
+              tone={alert.level === 'HIGH' ? 'high' : alert.level === 'MEDIUM' ? 'medium' : 'low'}
+            >
+              {ALERT_LEVEL_TEXT[alert.level]}
+            </Badge>
+          </div>
+          <p className="mt-1 text-sm text-text-secondary">{alert.message}</p>
+          {alert.email_note && (
+            <p className="mt-1 text-xs text-text-secondary">{alert.email_note}</p>
+          )}
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-2">
+            <Badge tone="neutral" className="text-xs">
+              <CategoryIcon className="h-3.5 w-3.5" aria-hidden />
+              {ALERT_CATEGORY_TEXT[alert.category]}
+            </Badge>
+            {alert.email_sent && (
+              <Badge tone="info" className="text-xs">
+                邮件已发送
+              </Badge>
+            )}
+            <span
+              className="text-xs text-text-secondary"
+              title={formatDateTime(alert.created_at)}
+            >
+              {fromNow(alert.created_at)}
+            </span>
+            {!alert.is_read && (
+              <Button
+                className="ml-auto"
+                variant="secondary"
+                size="sm"
+                onClick={onMarkRead}
+                isLoading={isMarking}
+              >
+                {ALERTS_COPY.markRead}
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
     </li>
   );

@@ -256,7 +256,13 @@ export function AppLayout() {
       if (event.key === 'Escape') setMenuOpen(false);
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    // 抽屉打开时锁定背景滚动，避免手指滑动穿透
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [menuOpen]);
 
   const currentTitle = PAGE_TITLES[location.pathname] ?? '健康总览';
@@ -273,7 +279,7 @@ export function AppLayout() {
 
         <div className="patient-main flex min-w-0 flex-1 flex-col lg:h-[calc(100vh-1.5rem)] lg:overflow-y-auto lg:rounded-[26px]">
           <header
-            className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-white/60 px-4 backdrop-blur lg:px-6"
+            className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-white/60 px-4 backdrop-blur sm:h-16 lg:px-6"
             style={{ backgroundColor: 'rgb(255 255 255 / 82%)' }}
           >
             <button
@@ -337,7 +343,7 @@ export function AppLayout() {
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 py-5 lg:px-6 lg:py-6">
+          <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:py-5 lg:px-6 lg:py-6 lg:pb-6">
             <Outlet />
           </main>
         </div>

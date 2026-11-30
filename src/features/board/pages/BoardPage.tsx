@@ -126,7 +126,48 @@ export default function BoardPage() {
                 description={BOARD_COPY.filteredEmptyDescription}
               />
             ) : (
-              <div className="overflow-x-auto">
+              <>
+                {/* 手机端：表格改为卡片列表，避免 860px 横向滚动 */}
+                <ul className="space-y-3 md:hidden">
+                {filtered.map((row) => (
+                  <li key={row.resident_id} className="rounded-xl border border-border p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-base font-medium">{row.display_name}</p>
+                        <p className="truncate text-xs text-text-secondary">{row.resident_id}</p>
+                      </div>
+                      <LevelBadge level={row.level} text={row.level_text} />
+                    </div>
+                    <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
+                      <div>
+                        <dt className="text-xs text-text-secondary">p30（未校准）</dt>
+                        <dd className="text-sm">{row.p30 !== null ? toPercent(row.p30) : '—'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-text-secondary">{BOARD_COPY.unreadColumn}</dt>
+                        <dd className="text-sm">
+                          <Badge tone={row.unread_alerts > 0 ? 'high' : 'neutral'}>
+                            {row.unread_alerts}
+                          </Badge>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-text-secondary">评估时间</dt>
+                        <dd className="text-xs">{formatDateTime(row.assessed_at)}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-text-secondary">下次复核</dt>
+                        <dd className="text-xs">{formatDateTime(row.next_recheck_at)}</dd>
+                      </div>
+                    </dl>
+                    {row.reason && (
+                      <p className="mt-2 line-clamp-2 text-xs text-text-secondary">{row.reason}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[860px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-border text-sm text-text-secondary">
@@ -176,6 +217,7 @@ export default function BoardPage() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
 
             {boardQuery.data && boardQuery.data.count >= 200 && (

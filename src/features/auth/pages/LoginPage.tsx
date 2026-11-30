@@ -116,7 +116,7 @@ export default function LoginPage() {
   return (
     <div className="login-page-bg relative flex min-h-screen flex-col overflow-hidden">
       {/* 左上 Logo + 应用名 */}
-      <header className="relative z-20 flex items-center gap-3 px-8 pt-8 lg:px-14 lg:pt-10 animate-[fadeUp_0.6s_ease-out] 2xl:px-20">
+      <header className="relative z-20 flex items-center gap-3 px-6 pt-6 sm:px-8 sm:pt-8 lg:px-14 lg:pt-10 animate-[fadeUp_0.6s_ease-out] 2xl:px-20">
         <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-accent-600 text-white shadow-md shadow-accent-600/20 transition-transform hover:scale-105 2xl:h-14 2xl:w-14 min-[1920px]:h-16 min-[1920px]:w-16">
           <HeartPulse className="h-6 w-6 2xl:h-7 2xl:w-7 min-[1920px]:h-8 min-[1920px]:w-8" aria-hidden />
         </span>
@@ -138,28 +138,28 @@ export default function LoginPage() {
       />
 
       {/* 主内容区：垂直居中 */}
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-6">
+      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 sm:px-6">
         {/* 品牌标题 */}
         <div className="text-center animate-[fadeUp_0.7s_ease-out_0.1s_both]">
-          <h1 className="text-[38px] font-bold leading-[1.2] tracking-[-0.01em] text-text-primary sm:text-[48px] lg:text-[56px] xl:text-[68px] 2xl:text-[80px] min-[1920px]:text-[92px]">
+          <h1 className="text-[31px] font-bold leading-[1.22] tracking-[-0.01em] text-text-primary [text-wrap:balance] sm:text-[48px] sm:leading-[1.2] lg:text-[56px] xl:text-[68px] 2xl:text-[80px] min-[1920px]:text-[92px]">
             {AUTH_COPY.headlineLine1}
             <br />
             <span className="bg-gradient-to-r from-accent-700 via-accent-600 to-accent-500 bg-clip-text text-transparent">
               {AUTH_COPY.headlineLine2}
             </span>
           </h1>
-          <p className="mt-5 text-[15px] text-text-secondary lg:mt-6 lg:text-[17px] 2xl:text-[19px] min-[1920px]:text-[22px]">
+          <p className="mt-3 text-sm text-text-secondary sm:mt-5 sm:text-[15px] lg:mt-6 lg:text-[17px] 2xl:text-[19px] min-[1920px]:text-[22px]">
             {AUTH_COPY.platformSubtitle}
           </p>
         </div>
 
         {/* 毛玻璃登录卡 */}
-        <div className="mt-10 w-full max-w-[440px] animate-[fadeUp_0.8s_ease-out_0.25s_both] lg:mt-14 2xl:mt-16 min-[1920px]:mt-20">
-          <div className="login-glass-card w-full px-8 py-9 transition-all duration-400 hover:-translate-y-0.5 2xl:w-[520px] 2xl:px-12 2xl:py-12 lg:mx-auto min-[1920px]:w-[580px] min-[1920px]:px-16 min-[1920px]:py-[60px]">
+        <div className="mt-7 w-full max-w-[440px] animate-[fadeUp_0.8s_ease-out_0.25s_both] sm:mt-10 lg:mt-14 2xl:mt-16 min-[1920px]:mt-20">
+          <div className="login-glass-card w-full px-6 py-7 transition-all duration-400 hover:-translate-y-0.5 sm:px-8 sm:py-9 2xl:w-[520px] 2xl:px-12 2xl:py-12 lg:mx-auto min-[1920px]:w-[580px] min-[1920px]:px-16 min-[1920px]:py-[60px]">
             <p className="text-[13px] font-semibold tracking-[0.14em] text-accent-700 2xl:text-[14px] min-[1920px]:text-[16px]">
               {isRegister ? AUTH_COPY.eyebrowRegister : AUTH_COPY.eyebrowLogin}
             </p>
-            <h2 className="mt-2 text-[30px] font-bold leading-tight text-text-primary 2xl:text-[36px] min-[1920px]:text-[44px]">
+            <h2 className="mt-2 text-[26px] font-bold leading-tight text-text-primary sm:text-[30px] 2xl:text-[36px] min-[1920px]:text-[44px]">
               {isRegister ? AUTH_COPY.welcomeRegister : AUTH_COPY.welcomeLogin}
             </h2>
             <p className="mt-2 text-[13px] leading-relaxed text-text-secondary 2xl:text-[14px] min-[1920px]:text-[16px]">
@@ -167,7 +167,7 @@ export default function LoginPage() {
             </p>
 
             <form
-              className="mt-6 space-y-4.5 2xl:mt-8 2xl:space-y-5 min-[1920px]:mt-9 min-[1920px]:space-y-6"
+              className="mt-5 space-y-4 2xl:mt-8 2xl:space-y-5 min-[1920px]:mt-9 min-[1920px]:space-y-6 sm:mt-6 sm:space-y-4.5"
               onSubmit={handleSubmit((values) => mutation.mutate(values))}
               noValidate
             >
@@ -308,7 +308,7 @@ export default function LoginPage() {
       <footer className="relative z-10 flex flex-col items-center pb-8 text-center lg:pb-12">
         <svg
           viewBox="0 0 1400 64"
-          className="h-[56px] w-full max-w-[700px] opacity-35 lg:h-[64px] 2xl:h-[72px] min-[1920px]:h-[84px] animate-[fadeUp_0.9s_ease-out_0.5s_both]"
+          className="h-12 w-full max-w-[700px] opacity-35 sm:h-[56px] lg:h-[64px] 2xl:h-[72px] min-[1920px]:h-[84px] animate-[fadeUp_0.9s_ease-out_0.5s_both]"
           preserveAspectRatio="none"
           aria-hidden
         >

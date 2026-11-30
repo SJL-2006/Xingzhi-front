@@ -140,8 +140,21 @@ export function PatientGlucoseTrend({ points, days }: PatientGlucoseTrendProps) 
 
   return (
     <div className="relative mt-2 w-full">
+      {/* 手机端：把最新值摘要放在图上方，避免浮层压住曲线 */}
+      <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-secondary sm:hidden">
+        <span>
+          {formatDate(last.time)} {formatTime(last.time)}
+        </span>
+        <span className="font-semibold text-text-primary">
+          {formatNumber(last.value, 1)} mmol/L
+        </span>
+        <span className="font-medium" style={{ color: status.color }}>
+          {status.text}
+        </span>
+      </div>
+
       <div
-        className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-xl border border-accent-200 bg-surface px-3 py-2"
+        className="pointer-events-none absolute top-0 z-10 hidden -translate-x-1/2 rounded-xl border border-accent-200 bg-surface px-3 py-2 sm:block"
         style={{
           left: `${tipLeft}%`,
           boxShadow: '0 16px 36px -16px rgb(20 70 55 / 40%)',
@@ -161,7 +174,7 @@ export function PatientGlucoseTrend({ points, days }: PatientGlucoseTrendProps) 
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         preserveAspectRatio="none"
-        className="h-[190px] w-full"
+        className="h-[168px] w-full sm:h-[190px]"
         role="img"
         aria-label={`近 ${days} 天血糖趋势，参考目标 ${GLUCOSE_TARGET_LOW} 到 ${GLUCOSE_TARGET_HIGH} mmol/L`}
       >

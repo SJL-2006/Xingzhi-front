@@ -70,7 +70,7 @@ function KpiCard({
   return (
     <div
       className={cn(
-        'patient-card patient-card-lift relative min-h-[136px] overflow-hidden p-4',
+        'patient-card patient-card-lift relative min-h-[124px] overflow-hidden p-4 sm:min-h-[136px]',
         tone,
         className,
       )}
@@ -273,7 +273,7 @@ function PatientAlertRow({ alert }: { alert: AlertItem }) {
         </span>
         <span className="mt-0.5 block truncate text-xs text-text-secondary">{alert.message}</span>
       </span>
-      <span className="flex shrink-0 flex-col items-end text-xs text-text-secondary">
+      <span className="flex shrink-0 flex-col items-end whitespace-nowrap text-xs text-text-secondary">
         <span title={formatDateTime(alert.created_at)}>{fromNow(alert.created_at)}</span>
         <span className="mt-1 font-medium text-accent-700">{action} →</span>
       </span>
@@ -472,34 +472,35 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-4">
-      <section className="flex flex-wrap items-end justify-between gap-3 px-1">
+      <section className="flex flex-col gap-3 px-1 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-text-secondary">
             {dateLabel}
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-text-primary">
+          <h1 className="mt-1 text-[26px] font-bold leading-tight tracking-tight text-text-primary sm:text-3xl">
             {greeting}
           </h1>
           <p className="mt-1 text-sm text-text-secondary">
-            {pendingPlan > 0 ? (
-              <>
-                今天有 <strong className="text-text-primary">{pendingPlan}</strong>{' '}
-                {DASHBOARD_COPY.summaryPlan}
-              </>
-            ) : (
-              DASHBOARD_COPY.allDone
-            )}
-            {attentionCount > 0 ? (
-              <>
-                ，<strong className="text-risk-high">{attentionCount}</strong>{' '}
+            <span className="block sm:inline">
+              {pendingPlan > 0 ? (
+                <>
+                  今天有 <strong className="text-text-primary">{pendingPlan}</strong>{' '}
+                  {DASHBOARD_COPY.summaryPlan}
+                </>
+              ) : (
+                DASHBOARD_COPY.allDone
+              )}
+              {attentionCount > 0 ? '，' : '。'}
+            </span>
+            {attentionCount > 0 && (
+              <span className="block sm:inline">
+                <strong className="text-risk-high">{attentionCount}</strong>{' '}
                 {DASHBOARD_COPY.summaryAlerts}。
-              </>
-            ) : (
-              '。'
+              </span>
             )}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center justify-between gap-3 sm:flex-none sm:justify-start">
           <span className="flex items-center gap-2 text-xs text-text-secondary">
             <span
               className="h-2 w-2 rounded-full bg-accent-500"
@@ -537,7 +538,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Link to="/glucose" className="block">
           <KpiCard tone="patient-kpi-mint">
             <KpiHead icon={Droplet} label={DASHBOARD_COPY.glucoseLabel} tone="sky" />
@@ -651,7 +652,7 @@ export default function DashboardPage() {
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[1.62fr_1fr]">
-        <div className="patient-card p-5">
+        <div className="patient-card p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-text-primary">
@@ -713,7 +714,7 @@ export default function DashboardPage() {
         </div>
 
         {/* 健康计划：右侧对齐 */}
-        <div id="plan" className="patient-card scroll-mt-24 p-5">
+        <div id="plan" className="patient-card scroll-mt-24 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-text-primary">
@@ -832,7 +833,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <section className="patient-card p-5">
+      <section className="patient-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-semibold text-text-primary">
@@ -899,7 +900,7 @@ export default function DashboardPage() {
             <EmptyAlerts />
           </div>
         ) : (
-          <div className="mt-4 grid gap-4 lg:grid-cols-[1.08fr_.92fr]">
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1.08fr_.92fr]">
             <div>
               <div className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide text-text-secondary">
                 <span

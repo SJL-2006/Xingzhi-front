@@ -39,7 +39,7 @@ export function Modal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       <div
         className="absolute inset-0 bg-black/40"
         aria-hidden
@@ -50,11 +50,11 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={cn('card relative w-full p-5', widthClassName)}
+        className={cn('card relative max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto p-5', widthClassName)}
       >
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-semibold text-text-primary">{title}</h2>
+            <h2 className="text-lg font-semibold text-text-primary sm:text-xl">{title}</h2>
             {description && <p className="mt-1 text-sm text-text-secondary">{description}</p>}
           </div>
           <button
@@ -67,7 +67,11 @@ export function Modal({
           </button>
         </div>
         {children && <div className="mb-4">{children}</div>}
-        {footer && <div className="flex flex-wrap justify-end gap-2">{footer}</div>}
+        {footer && (
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import {
   type EcgUnit,
 } from '../parse';
 import type { EcgUploadPayload } from '@/api/ecg';
+import { cn } from '@/lib/cn';
 import { formatNumber, round } from '@/lib/units';
 
 interface EcgUploaderProps {
@@ -105,18 +106,32 @@ export function EcgUploader({ onUpload, isPending, serverError }: EcgUploaderPro
         hint={ECG_COPY.fileHint}
         required
       >
-        <input
-          id="ecg-file"
-          type="file"
-          accept=".csv,.txt,.json,text/plain,application/json"
-          disabled={isPending || isParsing}
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            void handleFile(file);
-            event.target.value = '';
-          }}
-          className="tap-target block w-full cursor-pointer rounded-lg border border-border bg-surface px-3 py-2 text-base file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-3 file:py-2 file:text-base file:text-text-primary"
-        />
+        <label
+          htmlFor="ecg-file"
+          className={cn(
+            'flex min-h-[108px] w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border bg-surface px-4 py-4 text-center transition',
+            'hover:border-accent-200 hover:bg-accent-50',
+            (isPending || isParsing) && 'cursor-not-allowed opacity-60',
+          )}
+        >
+          <FileUp className="h-6 w-6 text-accent-700" aria-hidden />
+          <span className="text-sm font-medium text-text-primary">
+            {fileName ? '重新选择波形文件' : '点击选择波形文件'}
+          </span>
+          <span className="text-xs text-text-secondary">单导联波形 · 10–120 秒</span>
+          <input
+            id="ecg-file"
+            type="file"
+            accept=".csv,.txt,.json,text/plain,application/json"
+            disabled={isPending || isParsing}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              void handleFile(file);
+              event.target.value = '';
+            }}
+            className="sr-only"
+          />
+        </label>
       </Field>
 
       {isParsing && <p className="text-sm text-text-secondary">{ECG_COPY.parsing}…</p>}
@@ -178,7 +193,7 @@ export function EcgUploader({ onUpload, isPending, serverError }: EcgUploaderPro
                 onChange={(event) =>
                   setChecklist((prev) => ({ ...prev, [key]: event.target.checked }))
                 }
-                className="h-5 w-5 accent-[var(--focus)]"
+                className="h-6 w-6 shrink-0 accent-[var(--focus)]"
               />
               {label}
             </label>
