@@ -43,6 +43,9 @@ export const EP = {
   // 复核（新线）
   recheckTasks: modern('/api/recheck/tasks'),
   recheckDone: (id: number | string) => modern('/api/recheck/' + id + '/done'),
+  // 智能助手（新线，SSE 流式）
+  assistantStatus: modern('/api/assistant/status'),
+  assistantChat: modern('/api/assistant/chat'),
   // 机构（新线）
   orgRiskBoard: modern('/api/org/risk-board'),
   // Django 兼容层

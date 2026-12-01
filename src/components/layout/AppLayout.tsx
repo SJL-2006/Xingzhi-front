@@ -20,6 +20,7 @@ import { alertsApi } from '@/api/alerts';
 import { authApi } from '@/api/auth';
 import { glucoseApi } from '@/api/glucose';
 import { Button } from '@/components/ui/Button';
+import { AssistantWidget } from '@/features/assistant/AssistantWidget';
 import { cn } from '@/lib/cn';
 import { qk, queryClient } from '@/lib/query';
 import { useAuthStore } from '@/store/auth';
@@ -373,6 +374,8 @@ export function AppLayout() {
           </aside>
         </div>
       )}
+
+      <AssistantWidget />
     </div>
   );
 }

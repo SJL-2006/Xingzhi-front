@@ -18,6 +18,9 @@ import {
   type MockUser,
 } from './data';
 
+// 助手接口是否放行到真实后端（本地联调用，见 .env.development.local）
+const ASSISTANT_REAL = import.meta.env.VITE_ASSISTANT_REAL === 'true';
+
 type JsonBody = Parameters<typeof HttpResponse.json>[0];
 
 const json = <T extends JsonBody>(data: T, status = 200) =>
@@ -256,6 +259,34 @@ function uploadResultOf(record: EcgRecord, level?: LevelState): EcgUploadResult 
     level,
     baseline: null,
   };
+}
+
+/** 本地知识库模式的演示答复：只引用 mock 库里的状态，不编造新功能。 */
+function mockAssistantAnswer(question: string): string {
+  const state = db.riskState;
+  const latest = db.glucose[db.glucose.length - 1];
+  if (question.includes('血糖')) {
+    if (!latest) return '你还没有记录血糖。可以在「血糖记录」页录入一次，系统会给出未来 30 分钟的低血糖风险提示。';
+    return `最近一次血糖 ${latest.value} mmol/L（${new Date(latest.time).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}）。建议按计划复测，空腹和餐后 2 小时分开看趋势；如果出现心慌、出汗、手抖，先按低血糖处理并及时就医。`;
+  }
+  if (question.includes('心电') || question.includes('房颤') || question.includes('心律')) {
+    return '心电记录页支持上传 10–120 秒的单导联波形（csv / txt / json），也可以从设备导出原始采样值。质量分低于 60 建议重测；结论分正常、不确定、疑似房颤三种，疑似或不确定都需要医生判读，本系统不做诊断。';
+  }
+  if (question.includes('风险') || question.includes('p30') || question.includes('等级')) {
+    return `当前综合风险是「${state.level_text}」${state.p30 === null ? '' : `，30 分钟风险概率 ${(state.p30 * 100).toFixed(1)}%`}。这个概率是模型输出、尚未校准，只用于筛查排序，不能当作诊断结论。`;
+  }
+  if (question.includes('复核') || question.includes('计划') || question.includes('多久')) {
+    const next = state.next_recheck_at ? new Date(state.next_recheck_at) : null;
+    const when = next ? next.toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '按系统提示';
+    return `下一次复核时间在 ${when}。低风险按间隔自检，中风险每天多次，高风险建议立即就医。到「健康计划」页可以标记完成或直接上传心电。`;
+  }
+  if (question.includes('吃') || question.includes('饮食') || question.includes('食谱')) {
+    return '切到上面的「饮食规划」标签，填一下年龄、身高体重、活动量和忌口，系统会按糖尿病膳食规则生成三餐方案，还能按餐换菜。方案只是饮食参考，不替代医生和营养师。';
+  }
+  if (question.includes('语音')) {
+    return '点输入框右边的麦克风就能用语音提问，前提是页面通过 HTTPS 或 localhost 访问并允许麦克风权限；回答默认会朗读，可以点「播报」关掉。';
+  }
+  return `我是小知。可以问我血糖、心电、风险等级、复核计划怎么用，也可以问今天的饮食安排。当前风险等级是「${state.level_text}」。`;
 }
 
 export const handlers = [
@@ -925,6 +956,60 @@ export const handlers = [
       generated_at: new Date().toISOString(),
     });
   }),
+
+
+  // ---------- 智能助手（悬浮球） ----------
+  // VITE_ASSISTANT_REAL=true（.env.local）时不再拦截，让请求经 vite 代理打到真实助手后端
+  ...(ASSISTANT_REAL
+    ? []
+    : [
+  http.get(/\/api\/(?:api\/)?assistant\/status$/, () => {
+    if (!requireUser()) return unauthorized();
+    return json({
+      status: 'success',
+      name: '小知',
+      mode: 'kb',
+      llm_configured: false,
+      model: 'qwen-plus',
+      hourly_limit: 60,
+      suggestions: [
+        '我的风险等级是什么意思？',
+        '血糖多久测一次合适？',
+        '心电报告怎么看？',
+        '下一次复核是什么时候？',
+      ],
+      disclaimer: DISCLAIMER,
+    });
+  }),
+
+  http.post(/\/api\/(?:api\/)?assistant\/chat$/, async ({ request }) => {
+    if (!requireUser()) return unauthorized();
+    const body = await readBody(request);
+    const messages = Array.isArray(body.messages) ? body.messages : [];
+    const lastMessage = messages[messages.length - 1];
+    const question =
+      isRecord(lastMessage) && typeof lastMessage.content === 'string' ? lastMessage.content.trim() : '';
+    if (!question) return json({ detail: '请先输入问题' }, 400);
+
+    const answer = mockAssistantAnswer(question);
+    const chunks: string[] = [];
+    for (let index = 0; index < answer.length; index += 24) {
+      chunks.push(answer.slice(index, index + 24));
+    }
+    const events = [
+      'data: ' + JSON.stringify({ type: 'start', mode: 'kb', model: 'local-kb' }),
+      ...chunks.map((text) => 'data: ' + JSON.stringify({ type: 'delta', text })),
+      'data: ' + JSON.stringify({ type: 'done' }),
+    ];
+    return new HttpResponse(events.join('\n\n') + '\n\n', {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache',
+      },
+    });
+  }),
+      ]),
 
   // ---------- Django 兼容层 ----------
   http.get(/\/django\/api\/alerts\/list\/$/, () => {

@@ -20,7 +20,11 @@ function page(element: ReactNode) {
   return <Suspense fallback={<FullPageLoading />}>{element}</Suspense>;
 }
 
-export const router = createBrowserRouter([
+// 生产部署在 /app/ 下（vite base=/app/），路由必须带同样的 basename，否则刷新 404。
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
+
+export const router = createBrowserRouter(
+  [
   {
     element: <AuthBridge />,
     children: [
@@ -46,4 +50,6 @@ export const router = createBrowserRouter([
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },
-]);
+  ],
+  { basename },
+);
