@@ -136,7 +136,8 @@ export interface RiskConfig {
   low_interval_options: number[];
   medium_per_day: number;
   medium_min_interval_hours: number;
-  medium_times: string[];
+  /** 后端目前只下发「每天次数 + 最小间隔」，不保证有具体时刻；缺失时前端兜底。 */
+  medium_times?: string[];
   p30_high: number;
   p30_medium: number;
   downgrade_residency_hours: number;

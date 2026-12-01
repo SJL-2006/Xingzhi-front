@@ -23,9 +23,12 @@ const schema = z.object({
   low_interval_days: z.coerce.number().int().min(1).max(365),
   medium_per_day: z.coerce.number().int().min(1).max(12),
   medium_min_interval_hours: z.coerce.number().min(0.5).max(24),
+  // 允许留空：后端配置里没有「具体时刻」这一项（只有每天次数与最小间隔），
+  // 留空表示按最小间隔自行安排，不要把空值当成格式错误。
   medium_times: z
     .string()
-    .regex(/^([01]\d|2[0-3]):[0-5]\d(,\s*([01]\d|2[0-3]):[0-5]\d)*$/, '格式为 HH:MM，多个用逗号分隔'),
+    .regex(/^([01]\d|2[0-3]):[0-5]\d(,\s*([01]\d|2[0-3]):[0-5]\d)*$/, '格式为 HH:MM，多个用逗号分隔')
+    .or(z.literal('')),
   downgrade_residency_hours: z.coerce.number().int().min(1).max(720),
   escalation_confirmations: z.coerce.number().int().min(1).max(10),
   max_same_level_days: z.coerce.number().int().min(1).max(365),
@@ -44,7 +47,7 @@ function toFormValues(config: RiskConfig): FormValues {
     low_interval_days: config.low_interval_days,
     medium_per_day: config.medium_per_day,
     medium_min_interval_hours: config.medium_min_interval_hours,
-    medium_times: config.medium_times.join(', '),
+    medium_times: (config.medium_times ?? []).join(', '),
     downgrade_residency_hours: config.downgrade_residency_hours,
     escalation_confirmations: config.escalation_confirmations,
     max_same_level_days: config.max_same_level_days,
@@ -56,13 +59,18 @@ function toFormValues(config: RiskConfig): FormValues {
 }
 
 function toPayload(values: FormValues): Partial<RiskConfig> {
-  return {
-    ...values,
-    medium_times: values.medium_times
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean),
-  };
+  // medium_times 在表单里是 "HH:MM, HH:MM" 文本，提交前要拆成数组；
+  // 后端配置表目前没有这一项（写进去会被当作未知键拒绝），留空就不发。
+  const { medium_times: rawTimes, ...rest } = values;
+  const payload: Partial<RiskConfig> = { ...rest };
+  const times = rawTimes
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  if (times.length > 0) {
+    payload.medium_times = times;
+  }
+  return payload;
 }
 
 interface RiskConfigPanelProps {
@@ -142,7 +150,10 @@ export function RiskConfigPanel({ config, canEdit }: RiskConfigPanelProps) {
           <div>
             <dt className="text-text-secondary">中风险复核</dt>
             <dd className="text-base">
-              {config.medium_per_day} 次/天（{config.medium_times.join(' / ')}）
+              {config.medium_per_day} 次/天
+              {config.medium_times && config.medium_times.length > 0
+                ? `（${config.medium_times.join(' / ')}）`
+                : `（间隔不少于 ${config.medium_min_interval_hours} 小时）`}
             </dd>
           </div>
           <div>
